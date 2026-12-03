@@ -319,7 +319,7 @@ class RealMapServicesTest extends TestCase
             ->assertJsonPath('data.route.duration_minutes', 27);
 
         $quotes = $response->json('data.quotes');
-        $this->assertCount(4, $quotes);
+        $this->assertCount(count(TaxiProvider::cases()), $quotes);
 
         foreach ($quotes as $quote) {
             $this->assertTrue($quote['is_available']);

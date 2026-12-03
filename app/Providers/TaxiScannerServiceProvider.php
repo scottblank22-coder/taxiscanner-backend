@@ -15,12 +15,15 @@ use App\Domain\Location\Services\SimulatedRouteService;
 use App\Domain\Pricing\Services\PricingStrategyResolver;
 use App\Domain\Pricing\Services\StreetCarsGeographicAdjustmentService;
 use App\Domain\Pricing\Strategies\BoltPricingStrategy;
+use App\Domain\Pricing\Strategies\GenericPricingStrategy;
 use App\Domain\Pricing\Strategies\StreetCarsPricingStrategy;
 use App\Domain\Pricing\Strategies\UberPricingStrategy;
 use App\Domain\Pricing\Strategies\VeezuPricingStrategy;
 use App\Domain\Taxi\Contracts\EstimateEngineInterface;
 use App\Domain\Taxi\Contracts\TaxiProviderRegistryInterface;
+use App\Domain\Taxi\Enums\TaxiProvider;
 use App\Domain\Taxi\Providers\BoltEstimateProvider;
+use App\Domain\Taxi\Providers\GenericEstimateProvider;
 use App\Domain\Taxi\Providers\StreetCarsEstimateProvider;
 use App\Domain\Taxi\Providers\TaxiProviderRegistry;
 use App\Domain\Taxi\Providers\UberEstimateProvider;
@@ -112,6 +115,10 @@ class TaxiScannerServiceProvider extends ServiceProvider
                 new VeezuPricingStrategy,
             ];
 
+            foreach (TaxiProvider::genericEstimateProviders() as $provider) {
+                $strategies[] = new GenericPricingStrategy($provider);
+            }
+
             return new PricingStrategyResolver($strategies);
         });
 
@@ -132,6 +139,10 @@ class TaxiScannerServiceProvider extends ServiceProvider
             $registry->register(new BoltEstimateProvider($engine));
             $registry->register(new StreetCarsEstimateProvider($engine));
             $registry->register(new VeezuEstimateProvider($engine));
+
+            foreach (TaxiProvider::genericEstimateProviders() as $provider) {
+                $registry->register(new GenericEstimateProvider($engine, $provider));
+            }
 
             return $registry;
         });

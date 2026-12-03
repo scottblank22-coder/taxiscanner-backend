@@ -89,13 +89,16 @@ class CompareApiTest extends TestCase
 
         $responseData = $response->json();
         $this->assertTrue($responseData['success']);
-        $this->assertCount(4, $responseData['data']['quotes']);
+        $this->assertCount(count(TaxiProvider::cases()), $responseData['data']['quotes']);
 
         $providerSlugs = array_column($responseData['data']['quotes'], 'provider');
         $this->assertContains('uber', $providerSlugs);
         $this->assertContains('bolt', $providerSlugs);
         $this->assertContains('streetcars', $providerSlugs);
         $this->assertContains('veezu', $providerSlugs);
+        $this->assertContains('addison-lee', $providerSlugs);
+        $this->assertContains('gett', $providerSlugs);
+        $this->assertContains('001', $providerSlugs);
 
         // Verify quote_type is strictly "estimate"
         foreach ($responseData['data']['quotes'] as $quote) {
@@ -173,7 +176,7 @@ class CompareApiTest extends TestCase
         $response->assertStatus(200);
 
         $quotes = $response->json('data.quotes');
-        $this->assertCount(4, $quotes);
+        $this->assertCount(count(TaxiProvider::cases()), $quotes);
 
         $streetcarsQuote = collect($quotes)->firstWhere('provider', 'streetcars');
         $this->assertNotNull($streetcarsQuote);

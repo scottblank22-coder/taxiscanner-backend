@@ -10,6 +10,7 @@ use App\Domain\Location\DTOs\RouteInformation;
 use App\Domain\Pricing\DTOs\PricingCalculationInput;
 use App\Domain\Pricing\Services\PricingStrategyResolver;
 use App\Domain\Pricing\Strategies\BoltPricingStrategy;
+use App\Domain\Pricing\Strategies\GenericPricingStrategy;
 use App\Domain\Pricing\Strategies\StreetCarsPricingStrategy;
 use App\Domain\Pricing\Strategies\UberPricingStrategy;
 use App\Domain\Pricing\Strategies\VeezuPricingStrategy;
@@ -25,15 +26,21 @@ class PricingStrategyTest extends TestCase
     {
         parent::setUp();
 
-        $this->resolver = new PricingStrategyResolver([
+        $strategies = [
             new UberPricingStrategy,
             new BoltPricingStrategy,
             new StreetCarsPricingStrategy,
             new VeezuPricingStrategy,
-        ]);
+        ];
+
+        foreach (TaxiProvider::genericEstimateProviders() as $provider) {
+            $strategies[] = new GenericPricingStrategy($provider);
+        }
+
+        $this->resolver = new PricingStrategyResolver($strategies);
     }
 
-    public function test_resolver_supports_all_four_providers(): void
+    public function test_resolver_supports_all_providers(): void
     {
         $this->assertTrue($this->resolver->has(TaxiProvider::UBER));
         $this->assertTrue($this->resolver->has(TaxiProvider::BOLT));
@@ -44,6 +51,11 @@ class PricingStrategyTest extends TestCase
         $this->assertInstanceOf(BoltPricingStrategy::class, $this->resolver->resolve(TaxiProvider::BOLT));
         $this->assertInstanceOf(StreetCarsPricingStrategy::class, $this->resolver->resolve(TaxiProvider::STREETCARS));
         $this->assertInstanceOf(VeezuPricingStrategy::class, $this->resolver->resolve(TaxiProvider::VEEZU));
+
+        foreach (TaxiProvider::genericEstimateProviders() as $provider) {
+            $this->assertTrue($this->resolver->has($provider));
+            $this->assertInstanceOf(GenericPricingStrategy::class, $this->resolver->resolve($provider));
+        }
     }
 
     public function test_each_strategy_calculates_price_range_contract(): void

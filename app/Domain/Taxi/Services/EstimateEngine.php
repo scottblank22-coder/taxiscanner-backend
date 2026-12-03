@@ -115,13 +115,7 @@ class EstimateEngine implements EstimateEngineInterface
 
     private function resolveEstimatedPickupMinutes(TaxiProvider $provider): int
     {
-        // Typical UK city centre wait time range
-        return match ($provider) {
-            TaxiProvider::UBER => 4,
-            TaxiProvider::BOLT => 5,
-            TaxiProvider::STREETCARS => 7,
-            TaxiProvider::VEEZU => 8,
-        };
+        return $provider->estimatedPickupMinutes();
     }
 
     private function resolveBookingUrl(TaxiProvider $provider, TripRequest $trip, RouteInformation $route): string
